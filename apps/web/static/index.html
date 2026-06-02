@@ -1,0 +1,1512 @@
+﻿<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>MedCore Frontend Prototype</title>
+    <style>
+      :root {
+        --canvas: #edf4fb;
+        --ink: #121318;
+        --ink-2: #30323a;
+        --muted: #858b96;
+        --line: #e3e7ee;
+        --line-strong: #d6dce6;
+        --panel: #f6f8fb;
+        --panel-2: #eef3f8;
+        --success: #009e73;
+        --success-bg: #e7fff4;
+        --warning: #c98300;
+        --warning-bg: #fff2d9;
+        --danger: #d71920;
+        --danger-bg: #ffe9ea;
+        --blue: #0b5cff;
+        --shadow-card: 0 1px 2px rgba(16, 17, 20, 0.04), 0 10px 24px rgba(16, 17, 20, 0.07);
+        --shadow-pop: 0 18px 38px rgba(16, 17, 20, 0.12);
+        --shadow-shell: 0 20px 60px rgba(16, 17, 20, 0.08);
+      }
+
+      * { box-sizing: border-box; }
+
+      body {
+        margin: 0;
+        min-width: 320px;
+        min-height: 100vh;
+        overflow-x: hidden;
+        background:
+          radial-gradient(circle at 12% 0%, rgba(183, 213, 239, 0.45), transparent 32%),
+          linear-gradient(180deg, #f7fbff 0%, #eef3f8 100%);
+        color: var(--ink);
+        font-family: Manrope, Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      }
+
+      button, input { font: inherit; }
+      button { cursor: pointer; }
+      .role-grid, .top-actions, .ops-rail, .prd-grid, .table-wrap {
+        scrollbar-color: rgba(16,17,20,0.38) transparent;
+        scrollbar-width: thin;
+      }
+
+      .role-grid::-webkit-scrollbar,
+      .top-actions::-webkit-scrollbar,
+      .ops-rail::-webkit-scrollbar,
+      .prd-grid::-webkit-scrollbar,
+      .table-wrap::-webkit-scrollbar { height: 6px; width: 6px; }
+
+      .role-grid::-webkit-scrollbar-thumb,
+      .top-actions::-webkit-scrollbar-thumb,
+      .ops-rail::-webkit-scrollbar-thumb,
+      .prd-grid::-webkit-scrollbar-thumb,
+      .table-wrap::-webkit-scrollbar-thumb { border-radius: 999px; background: rgba(16,17,20,0.35); }
+
+      .page { min-height: 100vh; padding: 0; background: transparent; }
+
+      .shell {
+        display: flex;
+        width: 100%;
+        min-height: 100vh;
+        margin: 0;
+        overflow: hidden;
+        border: 0;
+        border-radius: 0;
+        background: #fff;
+        box-shadow: none;
+      }
+
+      .sidebar {
+        width: 286px;
+        flex: 0 0 286px;
+        overflow-y: auto;
+        border-right: 1px solid var(--line-strong);
+        background:
+          linear-gradient(180deg, rgba(255,255,255,0.94), rgba(248,251,254,0.92)),
+          radial-gradient(circle at 20% 12%, rgba(11,92,255,0.08), transparent 30%);
+        padding: 18px 16px;
+        box-shadow: 12px 0 30px rgba(16,17,20,0.035);
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 18px;
+      }
+
+      .logo {
+        display: grid;
+        width: 40px;
+        height: 40px;
+        place-items: center;
+        border-radius: 10px;
+        background:
+          radial-gradient(circle at 35% 25%, rgba(255,255,255,0.22), transparent 35%),
+          linear-gradient(#343434, #050505);
+        color: #fff;
+        font-weight: 800;
+        box-shadow: 0 10px 22px rgba(16,17,20,0.22), inset 0 1px 0 rgba(255,255,255,0.16);
+      }
+
+      .brand-name { font-size: 25px; font-weight: 850; letter-spacing: -0.02em; }
+      .collapse { margin-left: auto; border: 0; background: transparent; color: var(--muted); font-size: 20px; }
+      .nav-label { margin: 22px 0 8px; color: #8c939f; font-size: 10px; font-weight: 900; letter-spacing: 0.08em; text-transform: uppercase; }
+      .nav { display: grid; gap: 4px; }
+
+      .nav button {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        width: 100%;
+        min-height: 39px;
+        border: 0;
+        border-radius: 9px;
+        background: transparent;
+        color: #303540;
+        padding: 0 11px;
+        font-size: 13px;
+        font-weight: 820;
+        text-align: left;
+        transition: transform 180ms ease, background 180ms ease, box-shadow 180ms ease;
+      }
+
+      .nav button:hover { transform: translateY(-1px); background: #fff; box-shadow: 0 8px 18px rgba(16,17,20,0.06); }
+      .nav button.active { background: radial-gradient(circle at 50% 0%, #4b4b4b, #111 58%, #020202 100%); color: #fff; box-shadow: 0 10px 22px rgba(16,17,20,0.2), inset 0 1px 0 rgba(255,255,255,0.18); }
+      .nav-icon { display: grid; width: 28px; height: 26px; place-items: center; border-radius: 7px; background: rgba(16,17,20,0.04); text-align: center; font-size: 11px; font-weight: 950; }
+      .nav button.active .nav-icon { background: rgba(255,255,255,0.12); color: #fff; }
+
+      .main { flex: 1; min-width: 0; background: rgba(247,250,253,0.9); }
+
+      .topbar {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        height: 74px;
+        padding: 0 18px;
+        border-bottom: 1px solid var(--line);
+        background: rgba(255,255,255,0.88);
+        backdrop-filter: blur(16px);
+      }
+
+      .topbar h1 { min-width: 170px; margin: 0; font-size: 22px; font-weight: 900; letter-spacing: -0.02em; }
+
+      .search {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        width: min(100%, 382px);
+        height: 44px;
+        margin: 0 auto;
+        border: 1px solid var(--line-strong);
+        border-radius: 16px;
+        background: linear-gradient(180deg, #fff, #fbfcfe);
+        padding: 0 16px;
+        color: var(--muted);
+        box-shadow: 0 2px 8px rgba(16,17,20,0.04);
+      }
+
+      .key {
+        border: 1px solid var(--line-strong);
+        border-radius: 10px;
+        padding: 7px 11px;
+        color: var(--ink);
+        font-size: 13px;
+      }
+
+      .bell, .mobile-menu {
+        display: grid;
+        width: 56px;
+        height: 44px;
+        place-items: center;
+        border: 1px solid var(--line-strong);
+        border-radius: 14px;
+        background: linear-gradient(180deg, #fff, #fbfcfe);
+        font-size: 12px;
+        font-weight: 800;
+        transition: transform 180ms ease, box-shadow 180ms ease;
+      }
+
+      .bell:hover, .mobile-menu:hover { transform: translateY(-2px); box-shadow: var(--shadow-card); }
+      .mobile-menu { display: none; }
+
+      .content {
+        max-height: calc(100vh - 74px);
+        overflow-y: auto;
+        overflow-x: hidden;
+        background:
+          linear-gradient(180deg, rgba(248,251,254,0.96), rgba(242,247,252,0.98)),
+          radial-gradient(circle at 100% 0%, rgba(11,92,255,0.06), transparent 32%);
+        padding: 14px 16px 16px;
+      }
+
+      .section { display: none; animation: fadeUp 220ms ease both; }
+      .section.active { display: block; }
+
+      .greeting {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+        margin-bottom: 10px;
+      }
+
+      .greeting h2 { margin: 0; font-size: 22px; font-weight: 520; }
+      .greeting strong { font-weight: 800; }
+
+      .segment {
+        display: flex;
+        width: fit-content;
+        border: 1px solid var(--line-strong);
+        border-radius: 16px;
+        background: rgba(255,255,255,0.84);
+        padding: 4px;
+        box-shadow: var(--shadow-card);
+      }
+
+      .segment button {
+        border: 0;
+        border-radius: 10px;
+        background: transparent;
+        padding: 9px 16px;
+        color: var(--muted);
+        font-size: 14px;
+        font-weight: 750;
+      }
+
+      .segment button.active { background: radial-gradient(circle at 50% 0%, #4b4b4b, #111 58%, #020202 100%); color: #fff; box-shadow: inset 0 1px 0 rgba(255,255,255,0.16); }
+
+      .metrics {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(210px, 1fr));
+        gap: 12px;
+        margin-bottom: 10px;
+      }
+
+      .metric {
+        position: relative;
+        overflow: hidden;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        background: linear-gradient(180deg, #fff, #fbfcfe);
+        padding: 0;
+        text-align: left;
+        box-shadow: var(--shadow-card);
+        transition: transform 180ms ease, box-shadow 180ms ease;
+      }
+
+      .metric::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 4px; background: linear-gradient(180deg, #101114, #9098a4); opacity: 0.9; }
+      .metric:hover { transform: translateY(-2px); box-shadow: var(--shadow-pop); }
+      .metric-inner { min-height: 96px; border-radius: 12px; background: transparent; padding: 13px 16px 13px 18px; }
+      .metric-top { display: flex; justify-content: space-between; color: var(--muted); font-size: 13px; font-weight: 720; }
+      .metric-value { display: flex; align-items: end; gap: 10px; margin-top: 13px; font-size: 29px; font-weight: 920; line-height: 1; letter-spacing: -0.04em; }
+      .metric-detail { padding-bottom: 2px; font-size: 18px; font-weight: 450; }
+      .metric-foot { display: flex; align-items: center; gap: 12px; margin-top: 13px; color: var(--muted); font-size: 12px; }
+
+      .pill { display: inline-flex; align-items: center; border-radius: 999px; padding: 7px 12px; font-size: 12px; font-weight: 850; white-space: nowrap; }
+      .success { background: var(--success-bg); color: var(--success); }
+      .warning { background: var(--warning-bg); color: var(--warning); }
+      .danger { background: var(--danger-bg); color: var(--danger); }
+      .neutral { background: #f1f1f2; color: #55585f; }
+
+      .dashboard-grid { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 14px; margin-bottom: 14px; }
+      .card { border: 1px solid var(--line); border-radius: 12px; background: linear-gradient(180deg, #fff, #fbfcfe); padding: 16px; box-shadow: var(--shadow-card); }
+      .card-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 24px; }
+      .card h3 { margin: 0; font-size: 21px; font-weight: 900; letter-spacing: -0.025em; }
+      .month { display: flex; align-items: center; gap: 12px; border: 1px solid var(--line); border-radius: 10px; background: #fff; padding: 12px 18px; }
+      .dates { display: flex; align-items: center; gap: 14px; margin-bottom: 20px; }
+      .date-strip { display: grid; flex: 1; grid-template-columns: repeat(7, 1fr); overflow: hidden; border: 1px solid var(--line-strong); border-radius: 14px; background: #fff; box-shadow: 0 6px 16px rgba(16,17,20,0.04); }
+      .date-strip button { height: 54px; border: 0; background: #fff; font-size: 16px; font-weight: 760; color: #2e333c; }
+      .date-strip button.active { background: radial-gradient(circle at 50% 0%, #4b4b4b, #111 58%, #020202 100%); color: #fff; box-shadow: inset 0 1px 0 rgba(255,255,255,0.16); }
+      .chev { display: grid; width: 34px; height: 34px; place-items: center; border: 0; border-radius: 10px; background: #fff; color: #2e333c; font-size: 24px; box-shadow: 0 4px 12px rgba(16,17,20,0.05); }
+
+      .appt-list { display: grid; gap: 11px; }
+      .appt {
+        display: grid;
+        grid-template-columns: 1fr 230px 145px;
+        align-items: center;
+        gap: 16px;
+        width: 100%;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        background: #fff;
+        padding: 13px 18px;
+        text-align: left;
+        transition: transform 180ms ease, box-shadow 180ms ease;
+      }
+
+      .appt:hover { transform: translateY(-2px); box-shadow: var(--shadow-card); }
+      .person { display: flex; align-items: center; gap: 14px; font-weight: 760; }
+      .avatar { display: grid; width: 48px; height: 48px; place-items: center; border-radius: 999px; background: linear-gradient(135deg, #f1f4f7, #dee8f1); font-weight: 850; }
+      .muted { color: var(--muted); }
+      .clinical { display: grid; gap: 8px; font-size: 14px; color: #34363b; }
+      .status-cell { display: flex; align-items: center; justify-content: flex-end; gap: 18px; }
+
+      .insights { display: grid; gap: 12px; }
+      .insight {
+        display: flex;
+        gap: 12px;
+        width: 100%;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        background: #fff;
+        padding: 13px;
+        text-align: left;
+        transition: transform 180ms ease, box-shadow 180ms ease;
+      }
+      .insight:hover { transform: translateY(-2px); box-shadow: var(--shadow-card); }
+      .insight-icon { display: grid; width: 36px; height: 36px; flex: 0 0 36px; place-items: center; border-radius: 10px; font-size: 12px; font-weight: 850; }
+      .insight b { display: block; margin-bottom: 7px; }
+      .insight span:last-child { color: #34363b; font-size: 14px; line-height: 1.45; }
+
+      .table-wrap { max-width: 100%; overflow-x: auto; }
+      table { width: 100%; min-width: 760px; border-collapse: separate; border-spacing: 0 8px; text-align: left; }
+      th { padding: 8px 16px; color: var(--muted); font-size: 12px; text-transform: uppercase; }
+      td { background: var(--panel); padding: 16px; }
+      tr td:first-child { border-radius: 12px 0 0 12px; font-weight: 750; }
+      tr td:last-child { border-radius: 0 12px 12px 0; }
+
+      .module-hero { display: flex; justify-content: space-between; gap: 18px; margin-bottom: 22px; }
+      .module-hero p { max-width: 760px; color: #55585f; line-height: 1.7; }
+      .module-hero h2 { margin: 0; font-size: 32px; }
+      .eyebrow { margin-bottom: 8px; color: var(--muted); font-size: 13px; font-weight: 800; text-transform: uppercase; }
+      .primary { height: 46px; border: 0; border-radius: 12px; background: linear-gradient(#393939, #050505); color: #fff; padding: 0 18px; font-weight: 800; transition: transform 180ms ease; }
+      .primary:hover { transform: translateY(-2px); }
+      .workflow-grid { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 22px; }
+      .tasks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 13px; }
+      .task { display: flex; align-items: center; gap: 14px; min-height: 92px; border: 1px solid var(--line); border-radius: 12px; background: #fff; padding: 16px; text-align: left; transition: transform 180ms ease, box-shadow 180ms ease; }
+      .task:hover { transform: translateY(-2px); box-shadow: var(--shadow-card); }
+      .number { display: grid; width: 40px; height: 40px; place-items: center; border-radius: 10px; background: var(--panel); font-weight: 850; }
+      .phase-strip { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 0; }
+      .phase-chip { border: 1px solid var(--line); border-radius: 999px; background: #fff; padding: 8px 12px; color: #55585f; font-size: 12px; font-weight: 800; }
+      .module-tabs { display: flex; flex-wrap: wrap; gap: 10px; margin: 22px 0; }
+      .module-tabs button { border: 1px solid var(--line); border-radius: 999px; background: #fff; padding: 10px 14px; color: #55585f; font-size: 13px; font-weight: 800; transition: transform 180ms ease, box-shadow 180ms ease; }
+      .module-tabs button:hover, .module-tabs button.active { transform: translateY(-2px); background: linear-gradient(#393939, #050505); color: #fff; box-shadow: var(--shadow-card); }
+      .feature-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 13px; }
+      .feature-card { border: 1px solid var(--line); border-radius: 12px; background: #fff; padding: 16px; text-align: left; transition: transform 180ms ease, box-shadow 180ms ease; }
+      .feature-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-card); }
+      .feature-card b { display: block; margin-bottom: 8px; }
+      .feature-card span { color: #55585f; font-size: 14px; line-height: 1.55; }
+      .record-list { display: grid; gap: 10px; margin-top: 14px; }
+      .record { display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: center; border: 1px solid var(--line); border-radius: 12px; background: #fff; padding: 13px; }
+      .record b { display: block; margin-bottom: 4px; }
+      .record span { color: #55585f; font-size: 13px; line-height: 1.45; }
+      .mini-form { display: grid; gap: 10px; margin-top: 14px; }
+      .mini-field { border: 1px solid var(--line); border-radius: 12px; background: var(--panel); padding: 12px; }
+      .mini-field label { display: block; margin-bottom: 6px; color: var(--muted); font-size: 11px; font-weight: 800; text-transform: uppercase; }
+      .mini-field input, .mini-field select { width: 100%; border: 0; background: transparent; outline: 0; color: var(--ink); font-weight: 750; }
+      .state-machine { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-top: 14px; }
+      .state-step { border: 1px solid var(--line); border-radius: 12px; background: var(--panel); padding: 12px; text-align: center; font-size: 12px; font-weight: 850; }
+      .sync-banner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; border: 1px solid var(--line); border-radius: 12px; background: linear-gradient(90deg, #fff, #f8fbfe); padding: 12px 14px; box-shadow: var(--shadow-card); }
+      .sync-banner > div { min-width: 0; flex: 1 1 260px; }
+      .sync-banner b { display: block; margin-bottom: 4px; }
+      .sync-banner span { color: #55585f; font-size: 13px; overflow-wrap: anywhere; }
+      .role-grid { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+      .role-button { border: 1px solid var(--line-strong); border-radius: 999px; background: rgba(255,255,255,0.82); padding: 8px 13px; text-align: left; box-shadow: 0 5px 12px rgba(16,17,20,0.035); transition: transform 180ms ease, box-shadow 180ms ease; }
+      .role-button:hover, .role-button.active { transform: translateY(-1px); background: radial-gradient(circle at 50% 0%, #4b4b4b, #111 58%, #020202 100%); color: #fff; box-shadow: 0 10px 22px rgba(16,17,20,0.18); }
+      .role-button b { display: block; margin: 0; font-size: 12px; }
+      .role-button span { display: none; }
+      .role-panel { margin-bottom: 10px; border: 1px solid var(--line); border-radius: 12px; background: linear-gradient(180deg, #fff, #fbfcfe); padding: 12px 14px; box-shadow: var(--shadow-card); }
+      .role-panel h3 { margin: 0 0 4px; font-size: 16px; }
+      .role-panel p { margin: 0; color: #55585f; line-height: 1.45; font-size: 13px; }
+      .prd-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-bottom: 10px; }
+      .prd-card { border: 1px solid var(--line); border-radius: 12px; background: linear-gradient(180deg, #fff, #f9fbfd); padding: 12px; text-align: left; box-shadow: var(--shadow-card); transition: transform 180ms ease, box-shadow 180ms ease; }
+      .prd-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-pop); }
+      .prd-card b { display: block; margin: 9px 0 8px; font-size: 15px; }
+      .prd-card span { color: #55585f; font-size: 13px; line-height: 1.5; }
+      .ops-board { display: grid; grid-template-columns: 76px repeat(7, minmax(120px, 1fr)); border: 1px solid var(--line); border-radius: 10px; overflow: auto; background: #fff; }
+      .ops-cell { min-height: 84px; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 8px; background: #f8fafc; }
+      .ops-head { min-height: 46px; background: #fff; font-size: 12px; font-weight: 850; color: #55585f; }
+      .ops-time { background: #fff; color: var(--muted); font-size: 12px; font-weight: 800; }
+      .appointment-block { border-top: 3px solid #0b5cff; border-radius: 8px; background: #fff; padding: 8px; box-shadow: var(--shadow-card); font-size: 12px; line-height: 1.35; }
+      .appointment-block.warning { border-top-color: var(--warning); }
+      .appointment-block.danger { border-top-color: var(--danger); }
+      .appointment-block.success { border-top-color: var(--success); }
+      .appointment-block b { display: block; margin-bottom: 4px; }
+      .queue-list { display: grid; gap: 8px; }
+      .queue-item { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: center; border: 1px solid var(--line); border-radius: 9px; background: #fff; padding: 10px; text-align: left; }
+
+      .ops-header {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 14px;
+        align-items: start;
+        margin-bottom: 10px;
+      }
+
+      .ops-title {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        align-items: center;
+      }
+
+      .ops-title h2 { margin: 0 12px 0 0; font-size: 22px; line-height: 1.1; }
+      .ops-sub { margin: 7px 0 0; color: #55585f; font-size: 13px; }
+
+      .top-actions {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+        gap: 8px;
+      }
+
+      .ops-rail {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(160px, 1fr));
+        gap: 10px;
+        margin: 0 0 12px;
+      }
+
+      .ops-rail button {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr) auto;
+        gap: 10px;
+        align-items: center;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        background: rgba(255,255,255,0.82);
+        padding: 9px 12px;
+        text-align: left;
+        box-shadow: 0 7px 16px rgba(16,17,20,0.045);
+      }
+
+      .rail-dot {
+        width: 9px;
+        height: 9px;
+        border-radius: 999px;
+        background: var(--success);
+        box-shadow: 0 0 0 4px rgba(0,158,115,0.12);
+      }
+
+      .rail-dot.warning { background: var(--warning); box-shadow: 0 0 0 4px rgba(201,131,0,0.14); }
+      .rail-dot.danger { background: var(--danger); box-shadow: 0 0 0 4px rgba(215,25,32,0.12); }
+      .rail-title { display: block; color: #626976; font-size: 11px; font-weight: 850; text-transform: uppercase; }
+      .rail-value { display: block; margin-top: 2px; color: var(--ink); font-size: 14px; font-weight: 900; }
+      .rail-trend { color: #626976; font-size: 12px; font-weight: 850; }
+
+      .site-pill, .action-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        min-height: 34px;
+        border: 1px solid var(--line-strong);
+        border-radius: 999px;
+        background: linear-gradient(180deg, #fff, #fbfcfe);
+        padding: 0 12px;
+        color: #34363b;
+        font-size: 12px;
+        font-weight: 800;
+        box-shadow: var(--shadow-card);
+      }
+
+      .action-pill.dark { background: radial-gradient(circle at 50% 0%, #4b4b4b, #111 58%, #020202 100%); color: #fff; box-shadow: 0 10px 22px rgba(16,17,20,0.16); }
+      .role-panel { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: center; }
+      .role-panel-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+      .sync-banner { padding: 10px 12px; margin-bottom: 12px; }
+
+      .prd-grid {
+        grid-template-columns: repeat(8, minmax(138px, 1fr));
+        overflow-x: auto;
+        padding-bottom: 2px;
+      }
+
+      .prd-card { min-width: 138px; }
+      .prd-card span:last-child { display: none; }
+
+      .workbench-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 372px;
+        gap: 14px;
+        margin-bottom: 14px;
+      }
+
+      .ops-toolbar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        margin-bottom: 12px;
+      }
+
+      .view-tabs { display: inline-flex; border: 1px solid var(--line-strong); border-radius: 12px; background: #fff; padding: 3px; box-shadow: 0 4px 12px rgba(16,17,20,0.035); }
+      .view-tabs button { border: 0; border-radius: 8px; background: transparent; padding: 7px 10px; color: var(--muted); font-size: 12px; font-weight: 850; }
+      .view-tabs button.active { background: radial-gradient(circle at 50% 0%, #4b4b4b, #111 58%, #020202 100%); color: #fff; }
+
+      .filter-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+      .filter-row .ghost, .filter-row .primary { height: 34px; padding: 0 12px; border-radius: 9px; font-size: 12px; }
+
+      .calendar-board {
+        position: relative;
+        min-width: 880px;
+        overflow: hidden;
+        border: 1px solid var(--line-strong);
+        border-radius: 12px;
+        background: #edf2f8;
+        box-shadow: inset 0 1px 0 rgba(255,255,255,0.9);
+      }
+
+      .calendar-grid {
+        display: grid;
+        grid-template-columns: 70px repeat(7, minmax(112px, 1fr));
+      }
+
+      .cal-cell {
+        min-height: 78px;
+        border-right: 1px solid #dce3ed;
+        border-bottom: 1px solid #dce3ed;
+        background: linear-gradient(180deg, #f9fbfe, #f2f6fb);
+        padding: 7px;
+      }
+
+      .cal-head {
+        min-height: 42px;
+        background: linear-gradient(180deg, #fff, #f9fbfd);
+        color: #55585f;
+        font-size: 12px;
+        font-weight: 850;
+      }
+
+      .cal-time {
+        background: linear-gradient(180deg, #fff, #f9fbfd);
+        color: var(--muted);
+        font-size: 11px;
+        font-weight: 850;
+      }
+
+      .cal-event {
+        min-height: 58px;
+        border: 1px solid #d8dde3;
+        border-top: 3px solid #0b5cff;
+        border-radius: 8px;
+        background: linear-gradient(180deg, #fff, #fbfcfe);
+        padding: 8px;
+        box-shadow: 0 10px 18px rgba(16,17,20,0.1);
+        font-size: 11px;
+        line-height: 1.35;
+      }
+
+      .cal-event b { display: block; margin-bottom: 3px; font-size: 12px; }
+      .cal-event.success { border-top-color: var(--success); }
+      .cal-event.warning { border-top-color: var(--warning); }
+      .cal-event.danger { border-top-color: var(--danger); }
+
+      .now-line {
+        position: absolute;
+        left: 70px;
+        right: 0;
+        top: 218px;
+        height: 2px;
+        background: var(--blue);
+        box-shadow: 0 0 0 1px rgba(11,92,255,0.12);
+      }
+
+      .now-line::before {
+        content: "11:36";
+        position: absolute;
+        left: -52px;
+        top: -9px;
+        color: var(--blue);
+        font-size: 11px;
+        font-weight: 900;
+      }
+
+      .drop-slot {
+        border: 1px dashed var(--blue);
+        border-radius: 8px;
+        background: rgba(11,92,255,0.05);
+        color: var(--blue);
+        padding: 8px;
+        font-size: 11px;
+        font-weight: 850;
+      }
+
+      .queue-list { gap: 10px; }
+      .queue-item { grid-template-columns: auto minmax(0, 1fr) auto; border-color: var(--line); border-radius: 12px; background: linear-gradient(180deg, #fff, #fbfcfe); box-shadow: 0 6px 14px rgba(16,17,20,0.045); }
+      .queue-item .avatar { width: 34px; height: 34px; font-size: 11px; }
+      .queue-item b { display: block; margin-bottom: 4px; }
+      .queue-item span { font-size: 12px; }
+
+      .detail-panel {
+        display: grid;
+        gap: 12px;
+        margin-top: 12px;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        background: linear-gradient(180deg, #f9fbfe, #f2f6fb);
+        padding: 12px;
+      }
+
+      .timeline { display: grid; gap: 10px; }
+      .timeline-row {
+        display: grid;
+        grid-template-columns: 68px minmax(0, 1fr) auto;
+        gap: 10px;
+        align-items: center;
+        font-size: 12px;
+      }
+
+      .overlay {
+        position: fixed;
+        inset: 0;
+        z-index: 50;
+        display: none;
+        background: rgba(0,0,0,0.20);
+        backdrop-filter: blur(6px);
+        animation: softPop 160ms ease both;
+      }
+      .overlay.open { display: grid; }
+      .command-box {
+        align-self: start;
+        justify-self: center;
+        width: min(92vw, 580px);
+        margin-top: 12vh;
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        background: #fff;
+        padding: 12px;
+        box-shadow: var(--shadow-shell);
+      }
+      .command-input { display: flex; align-items: center; gap: 12px; border-bottom: 1px solid var(--line); padding: 10px 12px 14px; }
+      .command-input input { flex: 1; border: 0; outline: 0; }
+      .command-list { max-height: 360px; overflow: auto; padding-top: 8px; }
+      .command-list button { display: flex; width: 100%; gap: 12px; border: 0; border-radius: 12px; background: #fff; padding: 13px; text-align: left; }
+      .command-list button:hover { background: var(--panel); }
+
+      .toast {
+        position: fixed;
+        right: 18px;
+        bottom: 18px;
+        z-index: 60;
+        display: none;
+        width: min(430px, calc(100vw - 36px));
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        background: #fff;
+        padding: 20px;
+        box-shadow: var(--shadow-shell);
+        animation: softPop 160ms ease both;
+      }
+      .toast.open { display: block; }
+      .toast-head { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
+      .ghost { border: 1px solid var(--line); border-radius: 12px; background: #fff; padding: 11px 14px; font-weight: 750; }
+
+      .notifications {
+        position: fixed;
+        right: 18px;
+        top: 18px;
+        z-index: 55;
+        display: none;
+        width: min(380px, calc(100vw - 36px));
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        background: #fff;
+        padding: 18px;
+        box-shadow: var(--shadow-shell);
+        animation: softPop 160ms ease both;
+      }
+      .notifications.open { display: block; }
+      .note { width: 100%; border: 1px solid var(--line); border-radius: 12px; background: #fff; padding: 12px; text-align: left; }
+      .note + .note { margin-top: 10px; }
+
+      .close { border: 0; background: transparent; font-size: 20px; }
+
+      :focus-visible { outline: 3px solid rgba(16,17,20,0.18); outline-offset: 2px; }
+
+      @keyframes fadeUp {
+        from { opacity: 0; transform: translateY(10px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+      @keyframes softPop {
+        from { opacity: 0; transform: scale(0.985); }
+        to { opacity: 1; transform: scale(1); }
+      }
+
+      @media (max-width: 1180px) {
+        .page { padding: 0; }
+        .sidebar { position: fixed; inset: 0 auto 0 0; z-index: 40; transform: translateX(-115%); transition: transform 200ms ease; box-shadow: var(--shadow-shell); }
+        .sidebar.open { transform: translateX(0); }
+        .mobile-menu { display: grid; }
+        .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .ops-rail { grid-template-columns: repeat(2, minmax(160px, 1fr)); }
+        .role-grid, .prd-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      }
+
+      @media (max-width: 980px) {
+        .dashboard-grid, .workflow-grid, .workbench-grid, .ops-header, .role-panel { grid-template-columns: 1fr; }
+        .feature-grid, .state-machine { grid-template-columns: 1fr; }
+        .search { display: none; }
+        .appt { grid-template-columns: 1fr auto; }
+        .clinical { display: none; }
+        .top-actions, .role-panel-actions { justify-content: flex-start; }
+      }
+
+      @media (max-width: 680px) {
+        .page { padding: 0; }
+        .shell { min-height: 100vh; border-radius: 0; }
+        .topbar { padding: 0 14px; }
+        .content { padding: 22px 14px; }
+        .greeting, .module-hero { flex-direction: column; align-items: flex-start; }
+        .metrics, .tasks, .role-grid, .prd-grid { grid-template-columns: 1fr; }
+        .sidebar { inset: 0 auto 0 0; border-radius: 0; }
+        .ops-sub, .role-panel p, .sync-banner span { overflow-wrap: anywhere; }
+        .ops-rail { display: flex; width: 100%; overflow-x: auto; padding-bottom: 4px; }
+        .ops-rail button { min-width: 240px; }
+        .role-grid, .top-actions { flex-wrap: nowrap; width: 100%; overflow-x: auto; padding-bottom: 4px; }
+        .role-button, .site-pill, .action-pill { flex: 0 0 auto; }
+        .role-panel, .sync-banner, .metric, .card { min-width: 0; }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after {
+          animation-duration: 0.01ms !important;
+          animation-iteration-count: 1 !important;
+          scroll-behavior: auto !important;
+          transition-duration: 0.01ms !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="page">
+      <div class="shell">
+        <aside class="sidebar" id="sidebar" aria-label="MedCore navigation">
+          <div class="brand">
+            <div class="logo">MC</div>
+            <div class="brand-name">MedCore</div>
+            <button class="collapse" aria-label="Collapse sidebar">[]</button>
+          </div>
+          <nav class="nav" id="mainNav"></nav>
+          <nav class="nav" id="settingsNav"></nav>
+        </aside>
+
+        <main class="main" id="main">
+          <header class="topbar">
+            <button class="mobile-menu" id="mobileMenu" aria-label="Open navigation">Menu</button>
+            <h1 id="pageTitle">Dashboard</h1>
+            <button class="search" id="openCommand" aria-label="Open command search">
+              <span>Search</span>
+              <span style="flex:1">Search or type command</span>
+              <span class="key">Ctrl</span>
+              <span class="key">K</span>
+            </button>
+            <button class="bell" id="openNotifications" aria-label="Open notifications">Alert</button>
+          </header>
+
+          <div class="content">
+	            <section id="dashboard" class="section active">
+	              <div class="ops-header">
+	                <div>
+	                  <div class="ops-title">
+	                    <h2><span id="greeting">Good Morning</span>, <strong>Dymasalfin</strong></h2>
+	                    <span class="pill success">Live clinic operations</span>
+	                    <span class="pill neutral">Last sync 28s ago</span>
+	                  </div>
+	                  <p class="ops-sub">Sandton practice command view for appointments, triage, pharmacy, billing, stock and compliance.</p>
+	                </div>
+	                <div class="top-actions" aria-label="Operational filters">
+	                  <button class="site-pill">Site: Sandton</button>
+	                  <button class="site-pill">Today, 01 Jun 2026</button>
+	                  <button class="action-pill dark" onclick="showDetail('Create cross-module action')">+ New action</button>
+		                </div>
+		              </div>
+                  <div class="ops-rail" aria-label="Live operational signals">
+                    <button onclick="showDetail('Clinical occupancy: 82% across doctors and nurse stations')"><span class="rail-dot"></span><span><span class="rail-title">Occupancy</span><span class="rail-value">82% active rooms</span></span><span class="rail-trend">+6%</span></button>
+                    <button onclick="showDetail('Queue wait: 14 minutes average, two urgent triage patients')"><span class="rail-dot warning"></span><span><span class="rail-title">Queue wait</span><span class="rail-value">14m avg wait</span></span><span class="rail-trend">2 urgent</span></button>
+                    <button onclick="showDetail('Claims SLA: 18 rejected claims need resubmission before close')"><span class="rail-dot danger"></span><span><span class="rail-title">Claims SLA</span><span class="rail-value">18 rejections</span></span><span class="rail-trend">Today</span></button>
+                    <button onclick="showDetail('Stock risk: 5 critical lines require reorder at Sandton')"><span class="rail-dot warning"></span><span><span class="rail-title">Stock risk</span><span class="rail-value">5 critical lines</span></span><span class="rail-trend">Reorder</span></button>
+                  </div>
+		              <div class="greeting">
+	                <div class="role-grid" id="roleGrid" aria-label="Role dashboard shortcuts"></div>
+	                <div class="segment" aria-label="Dashboard mode">
+	                  <button class="active" data-mode="clinical">Clinical ops</button>
+	                  <button data-mode="inventory">Inventory ops</button>
+	                </div>
+	              </div>
+              <section class="role-panel" id="rolePanel"></section>
+              <div class="sync-banner">
+                <div><b>Operational status</b><span>PWA cache warm, queued writes clear, WhatsApp connected, Healthbridge sandbox degraded, audit stream healthy.</span></div>
+                <span class="pill success">Online - 0 pending</span>
+              </div>
+              <div class="metrics" id="metrics"></div>
+              <div class="prd-grid" id="prdGrid" aria-label="PRD dashboard coverage"></div>
+              <div class="workbench-grid">
+                <section class="card">
+                  <div class="ops-toolbar">
+                    <div>
+                      <h3>Clinic Calendar</h3>
+                      <p class="muted" style="margin:5px 0 0;font-size:13px">Approved appointments, triage flow and live queue pressure.</p>
+                    </div>
+                    <div class="filter-row">
+                      <div class="view-tabs" aria-label="Calendar view">
+                        <button>List</button>
+                        <button>Day</button>
+                        <button class="active">Week</button>
+                      </div>
+                      <button class="ghost">Request approval</button>
+                      <button class="ghost">Filter</button>
+                      <button class="primary">Schedule setting</button>
+                    </div>
+                  </div>
+                  <div class="dates">
+                    <button class="chev" aria-label="Previous dates">&lt;</button>
+                    <div class="date-strip" id="dateStrip"></div>
+                    <button class="chev" aria-label="Next dates">&gt;</button>
+                  </div>
+                  <div class="table-wrap"><div class="appt-list" id="appointments"></div></div>
+                </section>
+                <aside class="card">
+                  <div class="card-head" style="margin-bottom:12px">
+                    <h3>Operations Queue</h3>
+                    <button class="ghost" onclick="showDetail('Open all queues')">View all</button>
+                  </div>
+                  <div class="insights" id="insights"></div>
+                  <div class="detail-panel">
+                    <div>
+                      <b>Appointment detail</b>
+                      <p class="muted" style="margin:5px 0 0;font-size:12px">Dimas Rome - Root canal - member verified</p>
+                    </div>
+                    <div class="timeline">
+                      <div class="timeline-row"><span class="muted">10:30</span><b>Consultation</b><span class="pill success">Arrived</span></div>
+                      <div class="timeline-row"><span class="muted">11:10</span><b>Lab review</b><span class="pill warning">Due</span></div>
+                      <div class="timeline-row"><span class="muted">13:00</span><b>Claim draft</b><span class="pill neutral">Ready</span></div>
+                    </div>
+                  </div>
+                </aside>
+              </div>
+              <section class="card">
+                <div class="card-head">
+                  <div>
+                    <h3 id="tableTitle">Patient List</h3>
+                    <p class="muted" id="tableSub">Check our patients informations and update</p>
+                  </div>
+                  <button class="primary" id="tableAction">+ New Patient</button>
+                </div>
+                <div class="table-wrap" id="tableWrap"></div>
+              </section>
+            </section>
+            <div id="moduleMount"></div>
+          </div>
+        </main>
+      </div>
+    </div>
+
+    <div class="overlay" id="commandOverlay" role="dialog" aria-modal="true" aria-label="Command search">
+      <div class="command-box">
+        <div class="command-input">
+          <span>Search</span>
+          <input id="commandInput" placeholder="Search patients, stock, claims, reports..." />
+          <button class="close" data-close="command" aria-label="Close command search">x</button>
+        </div>
+        <div class="command-list" id="commandList"></div>
+      </div>
+    </div>
+
+    <aside class="notifications" id="notifications" role="dialog" aria-label="Notifications">
+      <div class="toast-head">
+        <h3 style="margin:0">Notifications</h3>
+        <button class="close" data-close="notifications" aria-label="Close notifications">x</button>
+      </div>
+      <button class="note"><b>Low stock threshold breached</b><br /><span class="muted">Amoxicillin 500mg at Rosebank needs reorder.</span></button>
+      <button class="note"><b>WhatsApp reminder queued</b><br /><span class="muted">Three appointment reminders awaiting delivery receipt.</span></button>
+      <button class="note"><b>Critical lab result</b><br /><span class="muted">Doctor review required before patient release.</span></button>
+      <button class="note"><b>Transfer variance</b><br /><span class="muted">TRF-2026-00847 has a quantity mismatch.</span></button>
+    </aside>
+
+    <aside class="toast" id="detailToast" role="dialog" aria-label="Workflow detail">
+      <div class="toast-head">
+        <h3 style="margin:0">Workflow Detail</h3>
+        <button class="close" data-close="detail" aria-label="Close detail">x</button>
+      </div>
+      <p id="detailText" class="muted"></p>
+      <button class="primary">Open record</button>
+      <button class="ghost">Audit trail</button>
+    </aside>
+
+    <script>
+      const nav = [];
+
+      nav.splice(
+        0,
+        nav.length,
+        ["dashboard", "Dashboard", "D", "menu"],
+        ["roleDashboards", "Role Dashboards", "R", "menu"],
+        ["inventory", "Inventory", "I", "menu"],
+        ["purchases", "Purchases", "PO", "menu"],
+        ["patients", "Patients", "PT", "menu"],
+        ["emr", "EMR / SOAP", "EM", "menu"],
+        ["appointments", "Appointments", "AP", "menu"],
+        ["billing", "Billing & Claims", "BC", "menu"],
+        ["pharmacy", "Pharmacy", "PH", "menu"],
+        ["payroll", "Payroll", "PY", "menu"],
+        ["hr", "HR & CPD", "HR", "menu"],
+        ["reports", "Reports & Analytics", "RA", "menu"],
+        ["patientApp", "Patient App", "PA", "menu"],
+        ["telehealth", "Telehealth", "TH", "menu"],
+        ["labs", "Labs & Imaging", "LI", "menu"],
+        ["hospital", "Hospital", "HO", "menu"],
+        ["ai", "AI Assist", "AI", "menu"],
+        ["compliance", "Compliance", "CO", "setting"],
+        ["integrations", "Integrations", "IN", "setting"],
+        ["security", "Security", "SE", "setting"],
+        ["general", "General", "GE", "setting"]
+      );
+
+      const roles = {
+        owner: ["Group Owner", "All sites, stock value, revenue, payroll approval and executive risk."],
+        manager: ["Site Manager", "Site stock, queue, staff, transfers, purchasing and payroll input."],
+        doctor: ["Doctor / GP", "Diary, waiting patients, SOAP notes, ICD-10, scripts and lab results."],
+        pharmacist: ["Pharmacist", "eScripts, dispense queue, pharmacy stock, interactions and Schedule 5/6 log."],
+        nurse: ["Nurse / Sister", "Triage queue, vitals, observations, procedures and nursing notes."],
+        receptionist: ["Receptionist", "Bookings, check-in, medical aid verification and co-payment collection."],
+        patient: ["Patient", "Self-booking, results, scripts, invoices, repeat requests and record download."]
+      };
+
+      const roleMetrics = {
+        owner: [["Group Stock Value","R128k","5 sites","+12%","success"],["MRR Potential","R240k","Active modules","","neutral"],["Payroll Approval","1","Batch waiting","","warning"],["Risk Alerts","7","Compliance and stock","","danger"]],
+        manager: [["Site Stock Value","R42k","Sandton","+8%","success"],["Transfers","4","2 urgent","","warning"],["Queue","18","Patients today","","neutral"],["Staff Input","3","Payroll items","","danger"]],
+        doctor: [["Patients Waiting","6","Next at 10:00","","warning"],["SOAP Drafts","3","Autosave active","","neutral"],["Lab Reviews","5","2 abnormal","","danger"],["Scripts Issued","12","Today","","success"]],
+        pharmacist: [["eScripts","14","Awaiting dispense","","warning"],["Interactions","2","Override needed","","danger"],["S5/6 Logs","9","Today","","success"],["Low Stock","5","Pharmacy items","","warning"]],
+        nurse: [["Triage Queue","8","2 urgent","","danger"],["Vitals Captured","21","Today","","success"],["Procedures","5","Scheduled","","neutral"],["Abnormal Flags","3","Doctor review","","warning"]],
+        receptionist: [["Check-ins","19","Today","","success"],["Aid Checks","12","3 failed","","warning"],["Co-payments","R3.8k","Collected","","success"],["No-show Risk","6","Call list","","danger"]],
+        patient: [["Appointments","2","Upcoming","","neutral"],["Results Ready","1","Doctor released","","success"],["Scripts","3","1 repeat left","","warning"],["Balance","R420","Co-payment","","danger"]]
+      };
+
+      const prdDashboardCards = [
+        ["Phase 0", "Inventory MVP", "Stock value, low stock, expiry, transfers, GRNs, stocktake and offline sync.", "success"],
+        ["Phase 1A", "Clinical Ops", "Patients, consent, SOAP notes, vitals, ICD-10, scheduling and queues.", "neutral"],
+        ["Phase 1B", "Billing Engine", "HPCSA tariffs, invoices, claims, remittance, co-payments and AR.", "warning"],
+        ["Phase 1C", "Pharmacy", "eScripts, dispense, interactions, Schedule 5/6 and stock deduction.", "success"],
+        ["Phase 2", "Payroll & HR", "PAYE, UIF, SDL, EMP201, payslips, leave, CPD and contracts.", "neutral"],
+        ["Phase 3", "Patient App", "Self-booking, lab results, script alerts, payments and telehealth.", "success"],
+        ["Phase 4", "Hospital & AI", "Wards, theatre, inpatient billing, ICD-10 AI, DHIS2 and NDoH.", "warning"],
+        ["All Phases", "Compliance", "POPIA, SAPC, SARS, Healthbridge, audit logs and data residency.", "danger"]
+      ];
+
+      const clinicalMetrics = [
+        ["Total Patient", "128", "Patients", "Last Week", "+12%", "success"],
+        ["Appointments Today", "24", "Appointments", "5 pending | 2 cancelled", "", "warning"],
+        ["Revenue This Month", "R45,018", "", "Target Achieved", "90%", "success"],
+        ["Pending Transfers", "7", "Requests", "R7,200 in transit", "", "neutral"]
+      ];
+
+      const inventoryMetrics = [
+        ["Total Stock Value", "R128,450", "", "Across 5 sites", "+12%", "success"],
+        ["Low Stock Alerts", "24", "Alerts", "5 urgent | 2 expiring", "", "warning"],
+        ["Spend This Month", "R45,018", "", "Target Achieved", "90%", "success"],
+        ["Pending Transfers", "7", "Transfers", "R7,200 in transit", "", "neutral"]
+      ];
+
+      const appointments = [
+        ["Lila Maris", "Dr.Sarah Saraswati", "10:00 AM", "Pending", "LM", "Follow-up for blood pressure and repeat script"],
+        ["Ridan Syahputra", "Dr.Budok Baiq", "11:00 AM", "Confirmed", "RS", "New patient registration and eligibility check"],
+        ["Lara Amira", "Dr Budi Santoso", "01:30 AM", "Confirmed", "LA", "Lab result review before patient release"],
+        ["Ole Romeny", "Dr Tom Haye", "01:00 PM", "Canceled", "OR", "WhatsApp cancellation received"]
+      ];
+
+      const insights = [
+        ["LR", "Follow-up reminders", "3 patients need visit confirmation before 12:00", "warning"],
+        ["TR", "Triage pressure", "2 urgent observations waiting for doctor review", "danger"],
+        ["CL", "Claims review", "18 rejected claims need ICD-10 correction", "danger"],
+        ["SR", "Stock risk", "5 critical inventory lines require reorder", "warning"]
+      ];
+
+      const stock = [
+        ["STK-1002", "Nitrile Gloves", "PPE", "128", "80", "Sandton", "Healthy", "success"],
+        ["STK-1044", "Amoxicillin 500mg", "Antibiotics", "18", "40", "Rosebank", "Low", "danger"],
+        ["STK-1098", "IV Saline 1L", "IV Fluids", "64", "30", "Midrand", "Healthy", "success"],
+        ["STK-1120", "Schedule 6 Logbook", "Controlled", "7", "12", "Pharmacy", "Low", "danger"],
+        ["STK-1187", "Rapid Glucose Strips", "Diagnostics", "26", "20", "Bryanston", "Expiring", "warning"]
+      ];
+
+      const modules = {
+        patients: {
+          title: "Patients",
+          phase: ["Phase 1A", "POPIA gated", "Clinical foundation"],
+          subtitle: "Universal patient identity, consent vault, demographics, medical aid status, vitals and record access controls.",
+          stats: [["Registered Patients","12,482","Across all sites","+8%","success"],["Consent Pending","42","POPIA vault","","warning"],["Duplicate Flags","9","SA ID matching","","danger"],["Records Exported","18","POPIA requests","","neutral"]],
+          tasks: ["Register SA ID / passport patient","Verify medical aid eligibility","Capture POPIA consent","Open SOAP clinical file","Record vitals and allergies","Download patient data export"],
+          groups: {
+            "Identity": [["SA ID / passport master record","Luhn validation, duplicate detection and dependant linkage."],["Demographics","Contact, next of kin, language, GP linkage and medical aid profile."],["Consent vault","Signed data-use consent before clinical record creation."]],
+            "Clinical": [["SOAP notes","Autosave consult templates with final/amended state."],["Vitals and observations","Out-of-range values are flagged before doctor review."],["Allergy and medication history","Visible to doctor and pharmacist for safer prescribing."]],
+            "Access": [["Audit trail","Every PHI read/write produces an audit event."],["Patient export","Right-to-access health summary download."],["Site isolation","Only assigned sites appear in patient workflows."]]
+          },
+          records: [["Lila Maris","Consent signed - Discovery verified","success"],["Ridan Syahputra","Duplicate check pending","warning"],["Lara Amira","Lab release awaiting doctor","neutral"]]
+        },
+        appointments: {
+          title: "Appointments",
+          phase: ["Phase 1A", "Phase 3 app", "WhatsApp-first"],
+          subtitle: "Multi-site appointment scheduling, queues, triage urgency, doctor diaries, self-booking and reminder automation.",
+          stats: [["Appointments Today","24","5 pending","","warning"],["Average Wait","14m","Front desk queue","","success"],["No-show Risk","6","Reminder follow-up","","danger"],["Self-booked","31%","Patient portal","","neutral"]],
+          tasks: ["Create appointment","Move patient to triage","Block doctor diary","Send WhatsApp reminder","Open virtual waiting room","Cancel or reschedule by link"],
+          groups: {
+            "Scheduling": [["Real-time slots","Prevent double-booking across practices and hospitals."],["Doctor diary","Block scheduling, leave periods and locum substitution."],["Self-booking","Patient sees live availability and receives confirmation."]],
+            "Queue": [["Check-in flow","Reception moves patient into waiting room queue."],["Triage urgency","Nurse flags urgency and estimated wait time."],["Waiting room display","Operational view for front desk and clinical staff."]],
+            "Reminders": [["WhatsApp 24h and 1h","Primary patient communication channel."],["SMS fallback","Fallback if WhatsApp is undelivered."],["No-show risk","Surface patients who need manual follow-up."]]
+          },
+          records: [["10:00 - Lila Maris","Pending follow-up visit","warning"],["11:00 - Ridan Syahputra","Confirmed new patient","success"],["13:00 - Ole Romeny","Cancelled via WhatsApp","danger"]]
+        },
+        billing: {
+          title: "Billing",
+          phase: ["Phase 1B", "Healthbridge gated", "HPCSA tariff engine"],
+          subtitle: "HPCSA tariffs, invoices, Healthbridge claims, remittances, co-payments, private billing and accounts receivable.",
+          stats: [["Claims Submitted","342","Month to date","","success"],["Rejected Claims","18","Needs resubmission","","danger"],["Outstanding AR","R82k","30/60/90 aging","","warning"],["Co-payments","R12k","Collected today","","neutral"]],
+          tasks: ["Generate invoice","Submit claim","Parse remittance","Collect co-payment","Resubmit rejected claim","Send monthly statement"],
+          groups: {
+            "Tariffs": [["HPCSA tariff search","NHN/RPL codes linked to ICD-10."],["Invoice auto-generation","Consult codes produce patient invoice PDF."],["Telemedicine codes","Separate billing category for video consults."]],
+            "Claims": [["Healthbridge adapter","HL7 v2.x SDK integration with CSV fallback."],["Remittance processing","Match payments and flag underpayments."],["Rejection dashboard","Reason codes and one-click resubmission."]],
+            "Payments": [["Cash and private billing","EFT, card, SnapScan via PayFast/Peach."],["Co-payment collection","Receptionist records excess against invoice."],["Accounts receivable","30/60/90 aging and WhatsApp reminders."]]
+          },
+          records: [["CLM-2026-0921","Discovery paid - reconciled","success"],["CLM-2026-0928","Rejected - ICD-10 mismatch","danger"],["INV-2026-1180","Patient co-payment outstanding","warning"]]
+        },
+        reports: {
+          title: "Reports",
+          phase: ["Phase 0-4", "Exports", "Executive analytics"],
+          subtitle: "Stock, expiry, shrinkage, revenue, payroll, productivity, SAPC, POPIA, DHIS2 and enterprise reporting.",
+          stats: [["Scheduled Reports","16","This week","","success"],["Exports Ready","8","PDF / CSV","","neutral"],["Compliance Alerts","3","Review needed","","warning"],["Board KPIs","12","Owner dashboard","","success"]],
+          tasks: ["Export stock movement","Export expiry report","Generate revenue dashboard","Prepare SAPC audit","View doctor productivity","Build custom report"],
+          groups: {
+            "Inventory": [["Stock movement","Filter by site, item, type and date."],["Expiry and waste","30-day expiry warnings and waste report."],["Shrinkage","Transfer variance and adjustment reasons."]],
+            "Financial": [["Revenue dashboard","Per-site P&L, claims ratio and cash collections."],["Doctor productivity","Volume, no-show rate and billing per doctor."],["Payroll cost","Staff cost as percentage of site revenue."]],
+            "Regulatory": [["SAPC audit","Schedule 5/6 controlled substance report."],["POPIA dashboard","Consent, access log, erasure and breach tracker."],["DHIS2 reporting","Aggregate monthly government submissions."]]
+          },
+          records: [["Expiry report","5 items inside 30 days","warning"],["SAPC Schedule 6","Ready for PDF export","success"],["POPIA access log","18k events retained","neutral"]]
+        },
+        staff: {
+          title: "Staff List",
+          phase: ["Phase 2A-2B", "Payroll", "HR"],
+          subtitle: "Staff profiles, roles, site allocation, HPCSA registration, CPD, leave, contracts, payroll and approvals.",
+          stats: [["Active Staff","86","All sites","","success"],["CPD Alerts","12","Renewal due","","warning"],["Leave Requests","7","Manager approval","","neutral"],["Payroll Ready","94%","This cycle","","success"]],
+          tasks: ["Add employee","Update site allocation","Review CPD hours","Approve leave request","Run payroll preview","Generate payslip"],
+          groups: {
+            "Payroll": [["PAYE engine","SARS tax tables, rebates and medical aid credits."],["UIF and SDL","Monthly statutory contributions."],["EMP201 / IRP5","PDF fallback and API submission after approval."]],
+            "HR": [["Digital contracts","BCEA-compliant mandatory fields and renewal alerts."],["Performance reviews","Ratings and comments linked to salary review."],["Disciplinary records","CCMA-defensible audit trail."]],
+            "Practitioners": [["HPCSA renewals","Annual registration date tracking."],["CPD log","Hours and minimum requirements."],["Locum payroll","Day-rate and IT3(a) certificate support."]]
+          },
+          records: [["Dr Sarah Saraswati","HPCSA renewal due in 22 days","warning"],["Nomsa Mokoena","Leave request awaiting manager","neutral"],["Payroll batch","Owner approval required","danger"]]
+        },
+        purchases: {
+          title: "Purchases",
+          phase: ["Phase 0", "Inventory MVP", "Trust builder"],
+          subtitle: "Supplier directory, purchase orders, GRNs, stock intake, transfers, stocktakes, daily spend and low-stock alerts.",
+          stats: [["Open POs","21","5 partial","","warning"],["GRNs Today","13","Stock received","","success"],["Supplier Lead","3.4d","Average","","neutral"],["Transfer Variance","2","Owner notified","","danger"]],
+          tasks: ["Create purchase order","Capture GRN","Dispatch stock transfer","Receive transfer","Run stocktake","Import stock CSV"],
+          groups: {
+            "Stock Intake": [["GRN capture","Supplier, PO, batch, expiry, quantity and unit cost."],["Purchase orders","Draft, sent, partial, delivered and cancelled states."],["Supplier directory","Lead times tied to spend analytics."]],
+            "Transfers": [["State machine","DRAFT to DISPATCHED to RECEIVED to CLOSED."],["Two-phase stock effect","Source deducted at dispatch, destination added at receipt."],["Variance audit","Append-only transfer audit with owner alert."]],
+            "Stocktake": [["Physical count","Variance auto-computed against expected quantity."],["Shrinkage report","PDF and CSV export for owner review."],["Offline queue","Queued adjustments sync after load-shedding."]]
+          },
+          records: [["PO-2026-044","Partial - supplier lead 3 days","warning"],["TRF-2026-00847","Variance detected - owner alerted","danger"],["GRN-2026-1190","13 lines received into Sandton","success"]]
+        },
+        security: {
+          title: "Security",
+          phase: ["All phases", "Keycloak", "POPIA"],
+          subtitle: "Keycloak roles, site access, audit logs, row-level controls, data residency and incident readiness.",
+          stats: [["Roles Active","7","RBAC matrix","","success"],["Audit Events","18k","Last 24h","","neutral"],["Access Reviews","4","Due this month","","warning"],["403 Tests","100%","Role gates","","success"]],
+          tasks: ["Review role access","Inspect audit trail","Revoke site access","Export POPIA log","Open breach incident","Verify RLS policy"],
+          groups: {
+            "Auth": [["PKCE login","Keycloak realm with short JWT and refresh token."],["Role controls","Owner, manager, doctor, pharmacist, nurse, receptionist, patient."],["Site access","Server-side site scope for every request."]],
+            "Data": [["Encryption","AES-256 at rest and TLS 1.3 in transit."],["PHI cache rule","No PHI stored in Redis."],["SA residency","AWS af-south-1 and no cross-region replication by default."]],
+            "Audit": [["PHI access log","Every read/write with actor, IP and user-agent."],["Append-only tables","Stock and transfer logs protected by DB triggers."],["WORM archive","Long-term audit retention minimum 5 years."]]
+          },
+          records: [["ROLE_PHARMACIST","Cannot read SOAP notes","success"],["Patient export request","Due inside POPIA window","warning"],["Audit archive","Object lock active","success"]]
+        },
+        integrations: {
+          title: "Integrations",
+          phase: ["Phase 0-4", "Adapters", "External approvals"],
+          subtitle: "Healthbridge, Mediswitch, SARS, WhatsApp, SMS, payments, DHA, lab FHIR, DHIS2 and radiology readiness.",
+          stats: [["Connected","6","Adapters live","","success"],["Pending Approval","3","External vendors","","warning"],["Failed Jobs","2","Retry queue","","danger"],["Sandbox Tests","11","Weekly CI","","success"]],
+          tasks: ["Check WhatsApp templates","Review Healthbridge status","Test SMS fallback","Rotate API keys","Poll lab results","Submit EMP201 PDF"],
+          groups: {
+            "Patient Ops": [["WhatsApp 360dialog","Primary alerts, reminders and script-ready messages."],["SMSPortal fallback","Rural delivery after WhatsApp failure."],["PayFast / Peach","Co-payments, EFT and card webhooks."]],
+            "Clinical": [["Healthbridge / Mediswitch","HL7 v2.x claims with certification gate."],["Lancet / Ampath / PathCare","HL7 FHIR R4 lab result ingestion."],["DHA verification","SA ID check during registration."]],
+            "Enterprise": [["SARS eFiling","EMP201 and year-end certificate submission."],["DHIS2","Monthly NDoH aggregate reports."],["PACS / DICOM","Radiology links for hospital phase."]]
+          },
+          records: [["WhatsApp Business","Template review passed","success"],["Healthbridge","Approval pending - CSV fallback ready","warning"],["Lab FHIR queue","2 failed retries","danger"]]
+        },
+        general: {
+          title: "General",
+          phase: ["Platform", "Phase control", "Multi-site"],
+          subtitle: "Group configuration, site settings, module enablement, notification defaults, offline policy and enterprise preferences.",
+          stats: [["Sites","5","Configured","","success"],["Modules Enabled","4","Phase 0-1","","neutral"],["Pending Setup","6","Before go-live","","warning"],["Offline Profiles","5","Site caches","","success"]],
+          tasks: ["Update site details","Set reorder defaults","Configure notification rules","Manage modules","Set phase gates","Review go-live checklist"],
+          groups: {
+            "Sites": [["Group and site setup","Owner roll-up with manager scoped site views."],["Module toggles","Phase-aware enablement and hidden unauthorized actions."],["Notification defaults","WhatsApp first, SMS fallback, email reports."]],
+            "Operations": [["Offline mode","Site cache and queued sync for load-shedding."],["Go-live checklist","PM, CTO, compliance and client sign-off."],["Backup status","Restore test and monitoring dashboard."]],
+            "Enterprise": [["White-label readiness","Custom realm and branding for hospital groups."],["Developer portal","Public API later with OAuth2 client credentials."],["Data portability","Migration pack and patient right-to-access exports."]]
+          },
+          records: [["Sandton site","Offline cache configured","success"],["Phase 1 gate","POPIA legal sign-off pending","warning"],["ArgoCD deploy","Manual prod deploy disabled","success"]]
+        }
+      };
+
+      Object.assign(modules, {
+        roleDashboards: {
+          title: "Role Dashboards",
+          phase: ["All phases", "RBAC", "Demo switcher"],
+          subtitle: "Dedicated entry points for each MedCore role, matching the PRD requirement for role-specific dashboards.",
+          stats: [["Roles","7","Owner to patient","","success"],["Site Scoped","100%","Where applicable","","success"],["Hidden Actions","Enabled","No greyed controls","","neutral"],["403 Backend","Required","Final enforcement","","danger"]],
+          tasks: ["Open Group Owner dashboard","Open Site Manager dashboard","Open Doctor dashboard","Open Pharmacist dashboard","Open Nurse dashboard","Open Receptionist dashboard","Open Patient dashboard"],
+          groups: {
+            "Staff Roles": [["Group Owner","All-site executive, stock, revenue and payroll approval view."],["Site Manager","Single-site operational dashboard for stock, staff and queue."],["Doctor / GP","Clinical diary, patient file, SOAP and prescription workspace."]],
+            "Clinical Ops": [["Pharmacist","eScript dispense, stock and Schedule 5/6 controlled log."],["Nurse / Sister","Triage, vitals, observations and nursing procedures."],["Receptionist","Bookings, check-in, aid checks and co-payments."]],
+            "Patient": [["Patient portal","Own results, scripts, invoices, bookings and data export."],["Strict isolation","Own records only, enforced by backend and DB policy."],["Mobile-ready","Phase 3 React Native app shares this information architecture."]]
+          },
+          records: [["Owner","All-sites dashboard ready","success"],["Doctor","Clinical dashboard demo ready","success"],["Patient","Own-records dashboard demo ready","success"]]
+        },
+        inventory: {
+          title: "Inventory",
+          phase: ["Phase 0", "MVP", "No patient data"],
+          subtitle: "Stock catalogue, site stock levels, movements, low-stock alerts, expiry, transfers, stocktakes and offline sync.",
+          stats: [["Stock Value","R128k","Across 5 sites","+12%","success"],["Low Stock","24","5 urgent","","warning"],["Expiring","7","Inside 30 days","","danger"],["Offline Queue","0","Synced","","success"]],
+          tasks: ["Create stock item","Record GRN intake","Record dispense / usage","Adjust stock with reason","Start inter-site transfer","Run stocktake reconciliation"],
+          groups: {
+            "Catalogue": [["Stock item master","SKU, category, unit, unit cost and active state."],["Site stock levels","On-hand quantity and reorder threshold per site."],["CSV import","Bulk import existing stock data for day-one onboarding."]],
+            "Movements": [["GRN intake","Creates movement and updates level."],["Dispense / usage","Auto-deducts stock and records movement type."],["Adjustment","Manager-only reason-coded correction."]],
+            "Alerts": [["Low stock","WhatsApp and email within 60 seconds."],["Expiry tracking","Batch expiry with 30-day warning."],["Offline sync","Queue active-site writes through load-shedding."]]
+          },
+          records: [["STK-1044","Amoxicillin below reorder threshold","danger"],["TRF-2026-00847","Transfer variance awaiting owner review","warning"],["STK-1187","Rapid Glucose Strips near expiry","warning"]]
+        },
+        emr: {
+          title: "EMR / SOAP",
+          phase: ["Phase 1A", "Clinical", "POPIA gated"],
+          subtitle: "SOAP consult notes, ICD-10 coding, vitals, allergies, medication history, referrals and lab orders.",
+          stats: [["SOAP Drafts","18","Autosave active","","neutral"],["ICD-10 Codes","46","Used today","","success"],["Abnormal Vitals","3","Doctor review","","warning"],["Referrals","7","Generated","","neutral"]],
+          tasks: ["Open consult note","Autosave SOAP draft","Search ICD-10","Create lab order","Generate referral letter","Finalize note"],
+          groups: {
+            "Consult": [["SOAP templates","Specialty-specific subjective, objective, assessment and plan."],["Autosave","Draft notes save every 30 seconds."],["Final/amended state","Clinical note lifecycle visible in UI."]],
+            "Coding": [["ICD-10 v5 search","Fuzzy code search powered by OpenSearch later."],["Billing linkage","Codes link to HPCSA invoices."],["AI-ready","Phase 4 ICD-10 suggestion slot reserved."]],
+            "Clinical Safety": [["Vitals flags","Out-of-range values highlighted."],["Allergies","Visible during prescribing and dispensing."],["Medication history","Active medicines and adverse reactions."]]
+          },
+          records: [["SOAP-1182","Draft awaiting finalization","warning"],["ICD-10 J20","Linked to current consult","success"],["Referral","Generated for cardiology review","neutral"]]
+        },
+        pharmacy: {
+          title: "Pharmacy",
+          phase: ["Phase 1C", "SAPC", "Inventory-linked"],
+          subtitle: "Electronic prescriptions, dispense workflow, interaction checks, repeat scripts, Schedule 5/6 logs and labels.",
+          stats: [["eScripts","14","Awaiting dispense","","warning"],["Interactions","2","Override reason needed","","danger"],["S5/6 Logs","9","Today","","success"],["Repeat Alerts","5","Last repeat","","warning"]],
+          tasks: ["Open eScript queue","Check drug interaction","Dispense prescription","Log Schedule 5/6 item","Print prescription label","Record counselling note"],
+          groups: {
+            "eScript": [["Doctor-issued script","Sent instantly to preferred pharmacy."],["Dispense against script","Pharmacist confirms quantities and deducts stock."],["Repeat scripts","Track repeats authorised and dispensed."]],
+            "Compliance": [["Schedule 5/6 log","Dispenser, patient, prescriber, quantity and date."],["SAPC report","One-click controlled substance audit report."],["Override reason","Interaction override requires recorded reason."]],
+            "Catalogue": [["Drug search","Generic / brand / dosage form search."],["Labels","Standard SA prescription label output."],["Counselling","Medication counselling note linked to dispense."]]
+          },
+          records: [["RX-2026-552","Interaction acknowledgement required","danger"],["RX-2026-560","Ready to dispense","warning"],["SAPC report","Schedule 6 export ready","success"]]
+        },
+        payroll: {
+          title: "Payroll",
+          phase: ["Phase 2A", "SARS", "Tax sign-off"],
+          subtitle: "PAYE, UIF, SDL, medical aid credits, payslips, EMP201, IRP5/IT3(a), approvals and bank batch exports.",
+          stats: [["Payroll Batch","1","Owner approval","","warning"],["PAYE Tests","7/7","Tax brackets","","success"],["EMP201","Due 7th","Next month","","danger"],["Payslips","86","Ready preview","","neutral"]],
+          tasks: ["Run payroll preview","Approve payroll","Generate payslips","Generate EMP201","Export EFT batch","Generate IRP5 / IT3(a)"],
+          groups: {
+            "Calculation": [["PAYE engine","Versioned SARS tables and primary rebate."],["UIF / SDL","Monthly contributions and statutory totals."],["Medical aid credits","Monthly MTC deduction from PAYE."]],
+            "Workflow": [["Manager input","Site manager captures variable payroll."],["Owner approval","Owner approves before payroll run."],["Audit trail","Every approval and change retained."]],
+            "Outputs": [["Payslip PDF","YTD totals and delivery via email/WhatsApp."],["EMP201","PDF fallback and SARS API later."],["Bank EFT file","SA bank payroll disbursement file."]]
+          },
+          records: [["June payroll","Owner approval required","warning"],["Tax practitioner","Sign-off required before go-live","danger"],["Payslips","Preview generated for 86 staff","success"]]
+        },
+        hr: {
+          title: "HR & CPD",
+          phase: ["Phase 2B", "BCEA", "HPCSA"],
+          subtitle: "Contracts, leave, performance reviews, disciplinary records, practitioner renewals, training and CPD tracking.",
+          stats: [["Contracts","14","Renewal alerts","","warning"],["CPD Alerts","12","HPCSA renewals","","warning"],["Leave Requests","7","Pending","","neutral"],["Reviews","9","This month","","success"]],
+          tasks: ["Upload staff contract","Approve leave","Record performance review","Log disciplinary record","Track HPCSA renewal","Add CPD hours"],
+          groups: {
+            "Contracts": [["Digital contracts","BCEA fields and renewal reminders."],["Leave balances","Annual, sick and family responsibility leave."],["Overtime rules","45-hour threshold and approval workflow."]],
+            "People Ops": [["Performance reviews","Ratings and comments tied to salary review."],["Disciplinary records","CCMA-defensible timeline."],["Headcount dashboard","Permanent, locum and part-time by site."]],
+            "Practitioners": [["HPCSA register","Registration numbers and renewal dates."],["CPD log","Hours tracked against requirements."],["Training","Courses and compliance evidence."]]
+          },
+          records: [["HPCSA renewals","12 practitioners need review","warning"],["Leave queue","7 requests awaiting manager","neutral"],["Contracts","3 expiring in 30 days","danger"]]
+        },
+        patientApp: {
+          title: "Patient App",
+          phase: ["Phase 3A", "React Native", "Patient-owned"],
+          subtitle: "Self-booking, lab results, prescription alerts, repeat requests, invoices, co-payments, chronic monitoring and health export.",
+          stats: [["Self-bookings","31%","Of appointments","","success"],["Results Released","18","This week","","success"],["Repeat Requests","9","Doctor approval","","warning"],["App Payments","R8.2k","Month to date","","neutral"]],
+          tasks: ["Preview patient home","Self-book appointment","Release lab result","Request repeat script","Pay co-payment","Download health summary"],
+          groups: {
+            "Access": [["Own results","Doctor-released results appear in app."],["Invoices","Outstanding balances and statements."],["Health export","POPIA right-to-access summary."]],
+            "Engagement": [["Self-booking","Live availability and WhatsApp confirmation."],["Repeat requests","Doctor approves or declines digitally."],["Chronic monitoring","BP, glucose and weight submitted from home."]],
+            "Mobile": [["Push notifications","Expo push for results and changes."],["Biometric login","Face ID / fingerprint later."],["Shared API client","Business logic shared with web."]]
+          },
+          records: [["Repeat request","Lila Maris awaiting approval","warning"],["Lab result","Released to patient app","success"],["Co-payment","R420 pending","danger"]]
+        },
+        telehealth: {
+          title: "Telehealth",
+          phase: ["Phase 3B", "Video", "HPCSA billing"],
+          subtitle: "Video consultations, pre-call consent, virtual waiting room, telemedicine billing and eScripts during video calls.",
+          stats: [["Video Consults","12","Today","","success"],["Consent Pending","2","Before call","","warning"],["Avg Duration","14m","This week","","neutral"],["Telehealth Revenue","R9.4k","Month","","success"]],
+          tasks: ["Open virtual waiting room","Start video consult","Capture pre-call consent","Issue eScript during call","Bill telemedicine code","Review telehealth analytics"],
+          groups: {
+            "Visit": [["Video consult","Doctor sees patient record during call."],["Virtual waiting room","Patient waits until doctor is ready."],["Consent recording","Must be accepted before call starts."]],
+            "Clinical": [["eScript during call","Script sent to preferred pharmacy."],["SOAP during call","Clinical note created alongside video session."],["Follow-up scheduling","Book next visit from call summary."]],
+            "Billing": [["Telemedicine tariff","Separate HPCSA telemedicine codes."],["Consent evidence","Stored in consent vault."],["Analytics","Volume, duration and billing per consult."]]
+          },
+          records: [["Room 4","Patient waiting for Dr Tom Haye","warning"],["Consent","2 sessions need acceptance","danger"],["Claim","Telemedicine code ready","success"]]
+        },
+        labs: {
+          title: "Labs & Imaging",
+          phase: ["Phase 3C", "FHIR R4", "Results release"],
+          subtitle: "Lancet, Ampath, PathCare, abnormal flags, doctor release workflow, lab order tracking and PACS/radiology links.",
+          stats: [["Results Inbox","22","5 abnormal","","warning"],["Critical Values","1","Page doctor","","danger"],["Released","18","To patient app","","success"],["FHIR Jobs","2","Retry queue","","warning"]],
+          tasks: ["Create lab order","Review result","Release to patient","Flag abnormal result","Open PACS link","Track specimen status"],
+          groups: {
+            "Orders": [["Lab order creation","Order from consult note and track status."],["Status tracking","ORDERED to RESULTED workflow."],["Patient notifications","Status changes via WhatsApp/app."]],
+            "Results": [["FHIR R4 ingest","Lancet, Ampath and PathCare result feeds."],["Abnormal flags","OBX critical values surfaced to doctor."],["Release workflow","Doctor reviews before patient sees result."]],
+            "Imaging": [["Radiology report","Auto-file report to patient record."],["DICOM reference","Store image link for viewer integration."],["PACS optional","Hospital-specific vendor integration."]]
+          },
+          records: [["LAB-2026-901","Critical potassium result","danger"],["LAB-2026-894","Ready for patient release","warning"],["PACS ref","Chest X-ray linked","success"]]
+        },
+        hospital: {
+          title: "Hospital",
+          phase: ["Phase 4A", "Wards", "Theatre"],
+          subtitle: "Bed occupancy, theatre scheduling, inpatient billing, pre-authorisation, medication administration and discharge summaries.",
+          stats: [["Bed Occupancy","82%","Live ward map","","warning"],["Theatre Slots","6","Today","","neutral"],["Pre-auth Pending","4","Medical aid","","danger"],["Discharges","9","Planned","","success"]],
+          tasks: ["Open bed map","Assign patient to bed","Book theatre","Request pre-authorisation","Record bedside medication","Generate discharge summary"],
+          groups: {
+            "Wards": [["Bed occupancy","Real-time bed map and patient-to-bed assignment."],["Clinical handover","Shift notes and overnight summary."],["ICU observations","Fluid balance and critical care logs."]],
+            "Theatre": [["Theatre scheduling","No double-booking at API layer."],["Equipment allocation","Surgeon, anaesthetist and resources."],["Pre-authorisation","Track elective procedure approval."]],
+            "Inpatient Billing": [["Ward fees","Daily bed charges."],["Theatre fees","Procedure and anaesthetist billing."],["Medication admin","Deduct ward stock at bedside."]]
+          },
+          records: [["Ward A","2 beds available","warning"],["Theatre 2","Double-book prevented","success"],["Pre-auth","4 approvals pending","danger"]]
+        },
+        ai: {
+          title: "AI Assist",
+          phase: ["Phase 4B", "Advisory", "Anonymised data"],
+          subtitle: "ICD-10 suggestions, differential diagnosis prompts, note summaries, interaction intelligence, chronic risk and fraud detection.",
+          stats: [["ICD-10 Accuracy","85%","Target test set","","success"],["Summaries","34","This week","","neutral"],["Risk Flags","12","Chronic recall","","warning"],["Fraud Alerts","2","Billing outliers","","danger"]],
+          tasks: ["Suggest ICD-10","Generate note summary","Show differential prompts","Review drug interaction insight","Run chronic risk score","Inspect billing anomaly"],
+          groups: {
+            "Clinical Assist": [["ICD-10 auto-suggest","Doctor confirms suggested codes."],["Differential prompts","Top possibilities from vitals and complaint."],["Consult summaries","Long history summarized pre-consult."]],
+            "Safety": [["Drug interaction engine","SA-specific unusual combinations."],["Chronic risk score","Proactive recall for deterioration risk."],["Clinician authority","AI suggestions are advisory only."]],
+            "Analytics": [["Population health","Anonymised group insights."],["Fraud detection","Unusual billing patterns versus baseline."],["PII stripping","No identifiable data reaches training."]]
+          },
+          records: [["SOAP-1182","ICD-10 suggestion ready","success"],["Risk cohort","12 chronic patients flagged","warning"],["Billing anomaly","2 claims need review","danger"]]
+        },
+        compliance: {
+          title: "Compliance",
+          phase: ["All phases", "Non-negotiable", "SA regulated"],
+          subtitle: "POPIA, HPCSA, Healthbridge, SAPC, Medicines Act, BCEA, SARS, UIF, NDoH, PAIA and audit retention.",
+          stats: [["POPIA Requests","3","Within 30 days","","warning"],["Audit Retention","5 yrs","Object lock","","success"],["Regulatory Gates","4","Before go-live","","danger"],["Certifications","2","In progress","","neutral"]],
+          tasks: ["Open POPIA dashboard","Review consent register","Export PAIA request","Generate SAPC report","Check SARS deadlines","Create breach incident"],
+          groups: {
+            "Privacy": [["POPIA dashboard","Consent, access/correct/delete and breach log."],["PAIA manual","Public access and request workflow."],["Data residency","SA-only hosting and no uncontrolled replication."]],
+            "Clinical / Pharmacy": [["HPCSA tariffs","Annual tariff update and ICD-10 linkage."],["SAPC controlled log","Schedule 5/6 audit report on demand."],["NDoH reporting","Notifiable disease notification within 24h."]],
+            "Financial / Labour": [["SARS PAYE","EMP201 by 7th and IRP5 by February."],["BCEA leave","Annual, sick and family responsibility rules."],["UIF declarations","Monthly UIF and termination forms."]]
+          },
+          records: [["POPIA legal","Phase 1 gate pending","danger"],["SAPC report","Schedule 6 export ready","success"],["EMP201","Deadline watch active","warning"]]
+        }
+      });
+
+      let active = "dashboard";
+      let mode = "clinical";
+      let selectedRole = "owner";
+
+      const $ = (id) => document.getElementById(id);
+      const tone = (label) => label === "Confirmed" || label === "Healthy" ? "success" : label === "Canceled" || label === "Low" ? "danger" : "warning";
+      const navGroups = [
+        ["Operations", ["dashboard", "roleDashboards", "appointments", "inventory", "purchases"]],
+        ["Clinical Revenue", ["patients", "emr", "billing", "pharmacy", "reports"]],
+        ["People", ["payroll", "hr"]],
+        ["Digital Enterprise", ["patientApp", "telehealth", "labs", "hospital", "ai"]],
+        ["Admin", ["compliance", "integrations", "security", "general"]]
+      ];
+
+      function renderNav() {
+        $("mainNav").innerHTML = "";
+        $("settingsNav").innerHTML = "";
+        const navByKey = Object.fromEntries(nav.map((item) => [item[0], item]));
+        navGroups.forEach(([group, keys]) => {
+          const target = group === "Admin" ? $("settingsNav") : $("mainNav");
+          const label = document.createElement("div");
+          label.className = "nav-label";
+          label.textContent = group;
+          target.appendChild(label);
+          keys.forEach((key) => {
+            const item = navByKey[key];
+            if (!item) return;
+            const [, labelText, icon] = item;
+            const button = document.createElement("button");
+            button.className = active === key ? "active" : "";
+            button.innerHTML = `<span class="nav-icon">${icon}</span><span>${labelText}</span>`;
+            button.setAttribute("aria-current", active === key ? "page" : "false");
+            button.onclick = () => navigate(key);
+            target.appendChild(button);
+          });
+        });
+      }
+
+      function renderDashboard() {
+        const metricSet = roleMetrics[selectedRole] || (mode === "clinical" ? clinicalMetrics : inventoryMetrics);
+        $("roleGrid").innerHTML = Object.entries(roles).map(([key, role]) => `
+          <button class="role-button ${selectedRole === key ? "active" : ""}" onclick="selectRole('${key}')">
+            <b>${role[0]}</b><span>${role[1]}</span>
+          </button>`).join("");
+        $("rolePanel").innerHTML = selectedRole
+          ? `<div><h3>${roles[selectedRole][0]} Dashboard</h3><p>${roles[selectedRole][1]} Role scope, default queues and KPI emphasis mirror the PRD role boundaries.</p></div><div class="role-panel-actions"><button class="ghost" onclick="navigate('roleDashboards')">All roles</button><button class="primary" onclick="showDetail('${roles[selectedRole][0]} workspace opened')">Open workspace</button></div>`
+          : `<div><h3>${mode === "clinical" ? "Clinical Operations" : "Inventory Operations"} Dashboard</h3><p>Phase-aligned operational dashboard view with PRD metrics and module shortcuts.</p></div><div class="role-panel-actions"><button class="ghost" onclick="navigate('reports')">Reports</button><button class="primary" onclick="showDetail('Operations workspace opened')">Open workspace</button></div>`;
+        $("metrics").innerHTML = metricSet.map((metric) => {
+          const [label, value, detail, helper, badgeOrTone, explicitTone] = metric;
+          const tones = ["success", "warning", "danger", "neutral"];
+          const toneOnlyMetric = tones.includes(badgeOrTone);
+          const toneName = explicitTone || (toneOnlyMetric ? badgeOrTone : "neutral");
+          const badgeText = toneOnlyMetric ? helper : badgeOrTone;
+          const helperText = toneOnlyMetric ? "Live" : helper;
+          return `
+            <button class="metric" onclick="showDetail('${label}: ${value}')">
+              <div class="metric-inner">
+                <div class="metric-top"><span>${label}</span><span>...</span></div>
+                <div class="metric-value">${value}${detail ? `<span class="metric-detail">${detail}</span>` : ""}</div>
+                <div class="metric-foot"><span>${helperText || "Live"}</span>${badgeText ? `<span class="pill ${toneName}">${badgeText}</span>` : ""}</div>
+              </div>
+            </button>`;
+        }).join("");
+
+        $("prdGrid").innerHTML = prdDashboardCards.map(([phase, title, copy, color]) => `
+          <button class="prd-card" onclick="showDetail('${title}: ${copy}')">
+            <span class="pill ${color}">${phase}</span>
+            <b>${title}</b>
+            <span>${copy}</span>
+          </button>`).join("");
+
+        $("dateStrip").innerHTML = ["01 Mon","02 Tue","03 Wed","04 Thu","05 Fri","06 Sat","07 Sun"].map((day) => `<button class="${day.startsWith("03") ? "active" : ""}" onclick="selectDate(this)">${day}</button>`).join("");
+        $("appointments").innerHTML = renderCalendarBoard();
+
+        $("insights").innerHTML = insights.map(([icon, title, copy, color]) => `
+          <button class="queue-item" onclick="showDetail('${title}: ${copy}')">
+            <span class="avatar">${icon}</span>
+            <span><b>${title}</b><span class="muted">${copy}</span></span>
+            <span class="pill ${color}">${color}</span>
+          </button>`).join("");
+
+        renderTable();
+      }
+
+      function renderCalendarBoard() {
+        const days = ["23 Mon", "24 Tue", "25 Wed", "26 Thu", "27 Fri", "28 Sat", "29 Sun"];
+        const times = ["09:00", "10:00", "11:00", "12:00", "13:00", "14:00", "15:00", "16:00"];
+        const events = {
+          "0-0": ["Willy", "Scaling", "09:00-10:00", "warning"],
+          "1-1": ["Dimas", "Root canal", "10:30-12:30", "success"],
+          "3-0": ["Chandra", "Consultation", "09:00-10:00", "warning"],
+          "4-1": ["Hendri", "Wisdom tooth removal", "10:30-12:30", "success"],
+          "1-4": ["Rizal", "Wisdom tooth removal", "13:00-15:00", "success"],
+          "2-4": ["Herman", "Scaling", "13:00-14:00", "danger"],
+          "3-3": ["Danu", "Consultation", "12:00-13:00", "warning"],
+          "6-4": ["Hendri", "Bleaching", "13:30-15:30", "success"]
+        };
+        const cells = [`<div class="cal-cell cal-head"></div>`].concat(days.map((day) => `<div class="cal-cell cal-head">${day}</div>`));
+        times.forEach((time, row) => {
+          cells.push(`<div class="cal-cell cal-time">${time}</div>`);
+          days.forEach((_, col) => {
+            const event = events[`${col}-${row}`];
+            const content = event
+              ? `<button class="cal-event ${event[3]}" onclick="showDetail('${event[0]}: ${event[1]} ${event[2]}')"><b>${event[0]}</b><span>${event[1]}</span><br><span class="muted">${event[2]}</span></button>`
+              : (col === 0 && row === 4 ? `<div class="drop-slot">Drop here to reschedule</div>` : "");
+            cells.push(`<div class="cal-cell">${content}</div>`);
+          });
+        });
+        return `<div class="calendar-board"><div class="calendar-grid">${cells.join("")}</div><div class="now-line" aria-hidden="true"></div></div>`;
+      }
+
+      function selectRole(key) {
+        selectedRole = key;
+        renderDashboard();
+        showDetail(`${roles[key][0]} dashboard selected`);
+      }
+
+      function renderTable() {
+        if (mode === "clinical") {
+          $("tableTitle").textContent = "Patient List";
+          $("tableSub").textContent = "Check our patients informations and update";
+          $("tableAction").textContent = "+ New Patient";
+          $("tableWrap").innerHTML = `<table><thead><tr>${["Patient ID","Patient Name","Date of Birth","Age","Contact","Status"].map(h => `<th>${h}</th>`).join("")}</tr></thead><tbody>${appointments.map((row, i) => `<tr><td>PAT-${1000 + i}</td><td>${row[0]}</td><td>199${i}-08-1${i}</td><td>${28 + i}</td><td>+27 82 000 12${i}</td><td><button class="pill ${tone(row[3])}" onclick="showDetail('${row[5]}')">${row[3]}</button></td></tr>`).join("")}</tbody></table>`;
+        } else {
+          $("tableTitle").textContent = "Stock Item List";
+          $("tableSub").textContent = "Check stock information and update";
+          $("tableAction").textContent = "+ New Stock Item";
+          $("tableWrap").innerHTML = `<table><thead><tr>${["Item ID","Item Name","Category","On Hand","Reorder","Site","Status"].map(h => `<th>${h}</th>`).join("")}</tr></thead><tbody>${stock.map((row) => `<tr><td>${row[0]}</td><td>${row[1]}</td><td>${row[2]}</td><td>${row[3]}</td><td>${row[4]}</td><td>${row[5]}</td><td><button class="pill ${row[7]}" onclick="showDetail('${row[1]}: ${row[6]}')">${row[6]}</button></td></tr>`).join("")}</tbody></table>`;
+        }
+      }
+
+      function renderModule(key) {
+        const data = modules[key];
+        const groupNames = Object.keys(data.groups);
+        $("moduleMount").innerHTML = `
+          <section class="section active">
+            <div class="module-hero">
+              <div>
+                <div class="eyebrow">MedCore module</div>
+                <h2>${data.title}</h2>
+                <p>${data.subtitle}</p>
+                <div class="phase-strip">${data.phase.map((item) => `<span class="phase-chip">${item}</span>`).join("")}</div>
+              </div>
+              <button class="primary" onclick="showDetail('Create action: ${data.title}')">+ Create action</button>
+            </div>
+            <div class="metrics">${data.stats.map(([label, value, helper, badge, color]) => `
+              <button class="metric" onclick="showDetail('${label}: ${value}')"><div class="metric-inner"><div class="metric-top"><span>${label}</span><span>...</span></div><div class="metric-value">${value}</div><div class="metric-foot"><span>${helper}</span>${badge ? `<span class="pill ${color}">${badge}</span>` : ""}</div></div></button>`).join("")}</div>
+            <div class="module-tabs">${groupNames.map((name, index) => `<button class="${index === 0 ? "active" : ""}" onclick="selectFeatureGroup('${key}', '${name}', this)">${name}</button>`).join("")}</div>
+            <div class="workflow-grid">
+              <section class="card">
+                <h3 style="margin-bottom:20px">Feature Requirements</h3>
+                <div class="feature-grid" id="featureGrid"></div>
+                ${key === "purchases" ? `<div class="state-machine"><div class="state-step">DRAFT</div><div class="state-step">DISPATCHED</div><div class="state-step">RECEIVED</div><div class="state-step">CLOSED</div></div>` : ""}
+              </section>
+              <aside class="card">
+                <h3 style="margin-bottom:20px">Priority Workflows</h3>
+                <div class="tasks" style="grid-template-columns:1fr">${data.tasks.map((task, i) => `<button class="task" onclick="showDetail('${task}')"><span class="number">${i + 1}</span><b>${task}</b></button>`).join("")}</div>
+              </aside>
+            </div>
+            <div class="workflow-grid" style="margin-top:22px">
+              <section class="card">
+                <h3>Live Work Queue</h3>
+                <div class="record-list">${data.records.map(([title, copy, color]) => `<button class="record" onclick="showDetail('${title}: ${copy}')"><span><b>${title}</b><span>${copy}</span></span><span class="pill ${color}">${color}</span></button>`).join("")}</div>
+              </section>
+              <aside class="card">
+                <h3>Quick Action</h3>
+                <div class="mini-form">
+                  <div class="mini-field"><label>Site</label><select><option>Sandton</option><option>Rosebank</option><option>Midrand</option></select></div>
+                  <div class="mini-field"><label>Action</label><input value="${data.tasks[0]}" /></div>
+                  <button class="primary" onclick="showDetail('Queued ${data.tasks[0]} for audit-safe processing')">Queue action</button>
+                  <button class="ghost" onclick="showDetail('Opened audit trail for ${data.title}')">Audit trail</button>
+                </div>
+              </aside>
+            </div>
+          </section>`;
+        renderFeatureGroup(key, groupNames[0]);
+      }
+
+      function renderFeatureGroup(key, groupName) {
+        const features = modules[key].groups[groupName];
+        $("featureGrid").innerHTML = features.map(([title, copy]) => `
+          <button class="feature-card" onclick="showDetail('${title}: ${copy}')">
+            <b>${title}</b><span>${copy}</span>
+          </button>`).join("");
+      }
+
+      function selectFeatureGroup(key, groupName, button) {
+        document.querySelectorAll(".module-tabs button").forEach((item) => item.classList.remove("active"));
+        button.classList.add("active");
+        renderFeatureGroup(key, groupName);
+      }
+
+      function navigate(key) {
+        active = key;
+        $("pageTitle").textContent = nav.find((item) => item[0] === key)[1];
+        $("dashboard").classList.toggle("active", key === "dashboard");
+        $("moduleMount").innerHTML = "";
+        if (key !== "dashboard") renderModule(key);
+        $("sidebar").classList.remove("open");
+        renderNav();
+      }
+
+      function showDetail(text) {
+        $("detailText").textContent = text;
+        $("detailToast").classList.add("open");
+      }
+
+      function selectDate(button) {
+        document.querySelectorAll(".date-strip button").forEach((item) => item.classList.remove("active"));
+        button.classList.add("active");
+      }
+
+      function renderCommand() {
+        $("commandList").innerHTML = nav.map(([key, label, icon]) => `<button onclick="navigate('${key}'); closeAll();"><span>${icon}</span><b>${label}</b></button>`).join("");
+      }
+
+      function closeAll() {
+        $("commandOverlay").classList.remove("open");
+        $("notifications").classList.remove("open");
+        $("detailToast").classList.remove("open");
+      }
+
+      document.querySelectorAll(".segment button").forEach((button) => {
+        button.addEventListener("click", () => {
+          document.querySelectorAll(".segment button").forEach((item) => item.classList.remove("active"));
+          button.classList.add("active");
+          mode = button.dataset.mode;
+          selectedRole = "";
+          renderDashboard();
+        });
+      });
+
+      $("openCommand").onclick = () => { $("commandOverlay").classList.add("open"); $("commandInput").focus(); };
+      $("openNotifications").onclick = () => $("notifications").classList.toggle("open");
+      $("mobileMenu").onclick = () => $("sidebar").classList.add("open");
+      document.querySelectorAll("[data-close]").forEach((button) => button.addEventListener("click", closeAll));
+      document.addEventListener("keydown", (event) => {
+        if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
+          event.preventDefault();
+          $("commandOverlay").classList.add("open");
+          $("commandInput").focus();
+        }
+        if (event.key === "Escape") closeAll();
+      });
+
+      const hour = new Date().getHours();
+      $("greeting").textContent = hour < 12 ? "Good Morning" : hour < 18 ? "Good Afternoon" : "Good Evening";
+      renderNav();
+      renderCommand();
+      renderDashboard();
+    </script>
+  </body>
+</html>
+
